@@ -1,0 +1,317 @@
+<!DOCTYPE html>
+<html lang="is">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ELKO - Frutiger Aero Interactive Prototype</title>
+    <style>
+        /* CSS Variables for Auto Light/Dark Mode */
+        :root {
+            --bg-top: #d4f0ff;
+            --bg-mid: #87ceeb;
+            --bg-bottom: #a8e6cf;
+            --text-main: #1a4a5a;
+            --text-muted: #555;
+            --text-price: #000;
+            --glass-bg: rgba(255, 255, 255, 0.4);
+            --glass-border: rgba(255, 255, 255, 0.9);
+            --nav-hover: rgba(255, 255, 255, 0.7);
+            --card-bg: linear-gradient(135deg, rgba(255,255,255,0.95) 0%, rgba(230,245,255,0.7) 100%);
+            --hero-bg: radial-gradient(circle at center, rgba(255,255,255,0.9), rgba(180,240,255,0.7));
+            --search-bg: rgba(255, 255, 255, 0.85);
+            --shadow-color: rgba(0, 0, 0, 0.1);
+            --glow: rgba(255, 255, 255, 1);
+            --image-bg: radial-gradient(circle, rgba(255,255,255,0.9), rgba(220,240,255,0.4));
+        }
+
+        @media (prefers-color-scheme: dark) {
+            :root {
+                --bg-top: #020a17;
+                --bg-mid: #052340;
+                --bg-bottom: #004d40;
+                --text-main: #e0f2fe;
+                --text-muted: #94a3b8;
+                --text-price: #6ee7b7;
+                --glass-bg: rgba(10, 20, 40, 0.5);
+                --glass-border: rgba(255, 255, 255, 0.15);
+                --nav-hover: rgba(255, 255, 255, 0.1);
+                --card-bg: linear-gradient(135deg, rgba(20, 35, 60, 0.8) 0%, rgba(10, 15, 30, 0.9) 100%);
+                --hero-bg: radial-gradient(circle at center, rgba(15, 40, 70, 0.9), rgba(5, 10, 20, 0.9));
+                --search-bg: rgba(0, 0, 0, 0.5);
+                --shadow-color: rgba(0, 0, 0, 0.5);
+                --glow: rgba(0, 255, 200, 0.3);
+                --image-bg: radial-gradient(circle, rgba(255,255,255,0.8), rgba(200,220,255,0.1));
+            }
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            background: linear-gradient(180deg, var(--bg-top) 0%, var(--bg-mid) 40%, var(--bg-bottom) 100%);
+            background-attachment: fixed;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            color: var(--text-main);
+            line-height: 1.6;
+            min-height: 100vh;
+        }
+
+        header {
+            background: var(--glass-bg);
+            backdrop-filter: blur(15px);
+            -webkit-backdrop-filter: blur(15px);
+            border-bottom: 1px solid var(--glass-border);
+            box-shadow: 0 4px 15px var(--shadow-color);
+            padding: 15px 5%;
+            position: sticky;
+            top: 0;
+            z-index: 1000;
+        }
+
+        .header-main { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; }
+
+        .logo-box {
+            background: linear-gradient(to bottom, #003366 0%, #004d99 49%, #002244 50%, #001133 100%);
+            color: white;
+            padding: 5px 20px;
+            border-radius: 12px;
+            border: 1px solid #001133;
+            box-shadow: inset 0 2px 5px rgba(255,255,255,0.4), 0 5px 10px rgba(0,0,0,0.4);
+            font-size: 2.2rem;
+            font-weight: 900;
+            text-decoration: none;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .aero-arrow {
+            background: linear-gradient(to bottom, #aaffaa 0%, #00ff00 49%, #00aa00 50%, #00cc00 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            font-size: 1.5rem;
+        }
+
+        .search-container { flex-grow: 1; margin: 0 40px; }
+        .search-container input {
+            width: 100%; padding: 10px 20px; border-radius: 20px;
+            border: 1px solid var(--glass-border);
+            background: var(--search-bg); color: var(--text-main); font-size: 1rem;
+        }
+
+        /* Nav & Glossy Dropdowns */
+        .main-nav {
+            display: flex; gap: 20px; padding-top: 10px; border-top: 1px solid var(--glass-border);
+        }
+        
+        .nav-item { position: relative; }
+        .nav-item > a {
+            text-decoration: none; color: var(--text-main); font-weight: bold;
+            padding: 8px 15px; border-radius: 20px; display: block; cursor: pointer;
+        }
+        .nav-item:hover > a, .nav-item.active > a {
+            background: var(--nav-hover); box-shadow: inset 0 1px 2px rgba(255,255,255,0.3);
+        }
+
+        .dropdown {
+            position: absolute; top: 100%; left: 0;
+            background: var(--glass-bg); backdrop-filter: blur(20px);
+            border: 1px solid var(--glass-border); border-radius: 15px;
+            padding: 10px; min-width: 200px;
+            box-shadow: 0 10px 25px var(--shadow-color), inset 0 2px 5px var(--glow);
+            opacity: 0; visibility: hidden; transform: translateY(10px);
+            transition: all 0.3s ease; z-index: 100;
+        }
+        .nav-item:hover .dropdown { opacity: 1; visibility: visible; transform: translateY(0); }
+        .dropdown a {
+            display: block; padding: 8px 15px; color: var(--text-main);
+            text-decoration: none; border-radius: 10px; margin-bottom: 2px;
+        }
+        .dropdown a:hover { background: var(--nav-hover); }
+
+        .container { max-width: 1400px; margin: 30px auto; padding: 0 5%; }
+
+        /* Glossy Tabs for Filtering */
+        .filter-tabs {
+            display: flex; gap: 10px; margin-bottom: 30px; flex-wrap: wrap;
+        }
+        .filter-btn {
+            background: var(--glass-bg); border: 1px solid var(--glass-border);
+            color: var(--text-main); font-weight: bold; padding: 10px 20px;
+            border-radius: 20px; cursor: pointer; backdrop-filter: blur(5px);
+            transition: 0.2s;
+        }
+        .filter-btn.active, .filter-btn:hover {
+            background: linear-gradient(to bottom, #7ce0ff 0%, #29b8ff 49%, #0091ea 50%, #00a4ff 100%);
+            color: white; border-color: #005b9f;
+            box-shadow: inset 0 1px 2px rgba(255,255,255,0.8), 0 4px 6px var(--shadow-color);
+        }
+
+        /* Product Grid */
+        .product-grid {
+            display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 25px;
+        }
+
+        .product-card {
+            background: var(--card-bg); border: 1px solid var(--glass-border);
+            border-radius: 15px; padding: 20px; display: flex; flex-direction: column;
+            box-shadow: 0 8px 20px var(--shadow-color), inset 0 2px 5px var(--glow);
+            transition: transform 0.3s, opacity 0.3s;
+        }
+        .product-card.hidden { display: none; }
+        .product-card:hover { transform: translateY(-5px); }
+
+        /* Transparent Image Box */
+        .product-image-box {
+            width: 100%; height: 200px; background: var(--image-bg);
+            border-radius: 10px; margin-bottom: 15px; display: flex;
+            align-items: center; justify-content: center; position: relative;
+            overflow: hidden; box-shadow: inset 0 2px 8px rgba(0,0,0,0.1);
+        }
+        .product-image-box img {
+            max-width: 80%; max-height: 80%; object-fit: contain;
+            filter: drop-shadow(0 10px 15px rgba(0,0,0,0.4)); z-index: 1;
+        }
+        /* Glossy overlay */
+        .product-image-box::after {
+            content: ''; position: absolute; top: 0; left: 0; right: 0; height: 50%;
+            background: linear-gradient(to bottom, rgba(255,255,255,0.6) 0%, rgba(255,255,255,0) 100%);
+            border-bottom-left-radius: 100% 20px; border-bottom-right-radius: 100% 20px;
+            pointer-events: none; z-index: 2;
+        }
+
+        .brand { font-size: 0.8rem; color: var(--text-muted); font-weight: bold; text-transform: uppercase; }
+        .product-card h3 { font-size: 1.1rem; margin: 5px 0 10px; flex-grow: 1; }
+        .price { font-size: 1.4rem; color: var(--text-price); font-weight: 900; margin-top: 15px; }
+
+    </style>
+</head>
+<body>
+
+    <header>
+        <div class="header-main">
+            <a href="#" class="logo-box">ELKO <span class="aero-arrow">❯</span></a>
+            <div class="search-container">
+                <input type="text" placeholder="Leitaðu að raftækjum...">
+            </div>
+            <div class="filter-btn active" style="padding: 10px 20px;">Karfa (0)</div>
+        </div>
+        
+        <div class="main-nav">
+            <div class="nav-item">
+                <a href="#">Tölvur & Spjaldtölvur ▾</a>
+                <div class="dropdown">
+                    <a href="#" onclick="filterCategory('tolvur')">Fartölvur</a>
+                    <a href="#" onclick="filterCategory('tolvur')">Borðtölvur</a>
+                    <a href="#" onclick="filterCategory('tolvur')">Spjaldtölvur</a>
+                </div>
+            </div>
+            <div class="nav-item">
+                <a href="#">Símar & Snjallúr ▾</a>
+                <div class="dropdown">
+                    <a href="#" onclick="filterCategory('simar')">Snjallsímar</a>
+                    <a href="#" onclick="filterCategory('simar')">Snjallúr</a>
+                    <a href="#" onclick="filterCategory('simar')">Aukahlutir</a>
+                </div>
+            </div>
+            <div class="nav-item">
+                <a href="#">Sjónvörp & Hljóð ▾</a>
+                <div class="dropdown">
+                    <a href="#" onclick="filterCategory('sjonvorp')">Sjónvörp</a>
+                    <a href="#" onclick="filterCategory('sjonvorp')">Heimabíó</a>
+                    <a href="#" onclick="filterCategory('sjonvorp')">Heyrnartól</a>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <div class="container">
+        <div class="filter-tabs">
+            <button class="filter-btn active" onclick="filterCategory('all', this)">Allar Vörur</button>
+            <button class="filter-btn" onclick="filterCategory('tolvur', this)">Tölvur</button>
+            <button class="filter-btn" onclick="filterCategory('simar', this)">Símar</button>
+            <button class="filter-btn" onclick="filterCategory('sjonvorp', this)">Sjónvörp</button>
+        </div>
+
+        <div class="product-grid" id="productGrid">
+            
+            <div class="product-card" data-category="tolvur">
+                <div class="product-image-box">
+                    <img src="https://upload.wikimedia.org/wikipedia/commons/thumb/c/c9/MacBook_Air_M2_Silver.png/640px-MacBook_Air_M2_Silver.png" alt="MacBook">
+                </div>
+                <span class="brand">Apple</span>
+                <h3>MacBook Air M3 (2024) 13"</h3>
+                <div class="price">189.995 kr.</div>
+            </div>
+
+            <div class="product-card" data-category="simar">
+                <div class="product-image-box">
+                    <img src="https://upload.wikimedia.org/wikipedia/commons/thumb/f/fd/IPhone_15_Pro_Max_Titanium.png/480px-IPhone_15_Pro_Max_Titanium.png" alt="iPhone">
+                </div>
+                <span class="brand">Apple</span>
+                <h3>iPhone 16 Pro Max 256GB</h3>
+                <div class="price">229.995 kr.</div>
+            </div>
+
+            <div class="product-card" data-category="sjonvorp">
+                <div class="product-image-box">
+                    <img src="https://upload.wikimedia.org/wikipedia/commons/thumb/b/b3/Samsung_Smart_TV.png/640px-Samsung_Smart_TV.png" alt="TV">
+                </div>
+                <span class="brand">Samsung</span>
+                <h3>55" QN85C Neo QLED 4K TV</h3>
+                <div class="price">199.995 kr.</div>
+            </div>
+
+            <div class="product-card" data-category="tolvur">
+                <div class="product-image-box">
+                    <img src="https://upload.wikimedia.org/wikipedia/commons/thumb/4/41/IPad_Pro_12.9_%286th_generation%29.png/480px-IPad_Pro_12.9_%286th_generation%29.png" alt="iPad">
+                </div>
+                <span class="brand">Apple</span>
+                <h3>iPad Pro 13" (M4) 256GB</h3>
+                <div class="price">219.990 kr.</div>
+            </div>
+
+            <div class="product-card" data-category="simar">
+                <div class="product-image-box">
+                    <img src="https://upload.wikimedia.org/wikipedia/commons/thumb/3/30/Samsung_Galaxy_S24_Ultra.png/480px-Samsung_Galaxy_S24_Ultra.png" alt="Samsung Galaxy">
+                </div>
+                <span class="brand">Samsung</span>
+                <h3>Galaxy S24 Ultra 512GB</h3>
+                <div class="price">249.995 kr.</div>
+            </div>
+
+            <div class="product-card" data-category="sjonvorp">
+                <div class="product-image-box">
+                    <img src="https://upload.wikimedia.org/wikipedia/commons/thumb/f/fa/Sony_WH-1000XM5.png/480px-Sony_WH-1000XM5.png" alt="Headphones">
+                </div>
+                <span class="brand">Sony</span>
+                <h3>WH-1000XM5 Þráðlaus Heyrnartól</h3>
+                <div class="price">59.995 kr.</div>
+            </div>
+
+        </div>
+    </div>
+
+    <script>
+        function filterCategory(category, buttonElement = null) {
+            // Update active state on buttons if one was clicked
+            if (buttonElement) {
+                document.querySelectorAll('.filter-btn').forEach(btn => btn.classList.remove('active'));
+                buttonElement.classList.add('active');
+            } else {
+                // If clicked from dropdown, reset tabs to 'Allar Vörur' style
+                document.querySelectorAll('.filter-btn').forEach(btn => btn.classList.remove('active'));
+                document.querySelector('.filter-tabs .filter-btn').classList.add('active');
+            }
+
+            // Filter the products
+            const cards = document.querySelectorAll('.product-card');
+            cards.forEach(card => {
+                if (category === 'all' || card.getAttribute('data-category') === category) {
+                    card.classList.remove('hidden');
+                } else {
+                    card.classList.add('hidden');
+                }
+            });
+        }
+    </script>
+</body>
+</html>
